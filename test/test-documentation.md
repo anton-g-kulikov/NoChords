@@ -189,6 +189,7 @@ described at the end of this document.
 | PB-17 | A row stating neither takes the song default, in bars of its own meter | ✅ |
 | PB-18 | Entries carry the accent spacing of the meter running at that row | ✅ |
 | PB-19 | A signature change restarts the pulse instead of inheriting the old phase | ✅ |
+| PB-21 | A line is counted in clicks of the tempo's note: ♪ in 3/4 is six a bar, at the same bar length (ADR-127) | ✅ |
 | PB-20 | A signature on a blank line takes effect without the line playing | ✅ |
 | PB-10 | A line with no `/n/` takes the song's beats-per-line | ✅ |
 | PB-11 | A zero or negative beat count falls back to the default | ✅ |
@@ -249,7 +250,7 @@ described at the end of this document.
 | # | Case | Status |
 |---|------|--------|
 | MT-01 | Each beat's time comes from the row it belongs to | ✅ |
-| MT-02 | **A meter change is followed: a `{3/4}` section clicks quarters inside a 6/8 song** | ✅ |
+| MT-02 | **A meter change is followed where a click changes length: a `{7/8}` section clicks eighths inside a 4/4 song in quarters** | ✅ |
 | MT-03 | Count-in length is its beats at one beat's length | ✅ |
 | MT-04 | A negative count-in is treated as none | ✅ |
 | MT-05 | `beatsInWindow` returns the beats falling in a window | ✅ |
@@ -268,6 +269,7 @@ described at the end of this document.
 | MT-18 | With no song to read a pulse from, the count-in uses the beat it is given | ✅ |
 | MT-23 | **The pulse walks the bar as the song plays, starting again at each barline** | ✅ |
 | MT-24 | The pulse counts the bar of the meter running there, and names it (ADR-026) | ✅ |
+| MT-30 | The clicks stay on the tempo's note through a meter change: a `{3/4}` section in a 6/8 song in eighths clicks six a bar (ADR-127) | ✅ |
 | MT-25 | No pulse before the song starts or after it ends | ✅ |
 | MT-26 | **The bars of the line are counted alongside the beats of the bar** | ✅ |
 | MT-19 | **One count-in beat has sounded on the first click, all of them on the last** | ✅ |
@@ -426,7 +428,7 @@ notes and no meter gets a special case (ADR-052).
 | TU-04 | **Bar length from meter, number and unit: 4/4 ♩=120 → 2s, 3/4 ♩=60 → 3s, 6/8 ♪=180 → 2s** | ✅ |
 | TU-05 | **A tempo saved as 6/8 ♩.=60 loads as ♪=180, the same music** | ✅ |
 | TU-06 | A zero or negative tempo is floored rather than lasting forever | ✅ |
-| TU-07 | The metronome's beat is the meter's unit, not the tempo's | ✅ |
+| TU-07 | **The metronome clicks the tempo's note, so ♪ = 90 and ♩ = 90 both click ninety times a minute (ADR-127)** | ✅ |
 | TU-08 | **An old bare number is read as the meter's denominator, so 6/8 stays in eighths** | ✅ |
 | TU-09 | A new song is offered the unit its meter is counted in (6/8, 9/8, 12/8 → ♪) | ✅ |
 | TU-10 | Only the two offered units are accepted; the dotted quarter is not | ✅ |
@@ -436,6 +438,9 @@ notes and no meter gets a special case (ADR-052).
 | TU-14 | The tempo bounds stay usable at both ends | ✅ |
 | TU-15 | Each unit is offered as its note and its value: ♪ – 1/8, ♩ – 1/4 | ✅ |
 | TU-16 | **A dotted quarter too fast for eighths becomes quarters at the same speed; capped only past ♩.=200** | ✅ |
+| TU-17 | Clicks a bar are counted in the tempo's note, or the meter's beat where it does not fill a bar | ✅ |
+| TU-18 | The meter's accent stays on its own beat; on any other note the bar's first click is accented | ✅ |
+| TU-19 | Switching the unit keeps the speed (♩ = 60 is ♪ = 120), rounded and held inside the field's bounds | ✅ |
 
 ### Fitting the chart — `fit.test.ts`
 

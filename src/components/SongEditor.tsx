@@ -5,6 +5,7 @@ import { COMMON_METERS } from '../lib/meter';
 import { MAX_TEMPO, MIN_TEMPO } from '../lib/playback';
 import { NumberField } from './NumberField';
 import { TempoField } from './TempoField';
+import { tempoInUnit } from '../lib/tempo';
 import { songToText, textToRows } from '../lib/songs';
 import type { Song } from '../types/song';
 
@@ -124,7 +125,10 @@ export function SongEditor({ song, onChange, onOpenGuide, onDelete }: SongEditor
           min={MIN_TEMPO}
           max={MAX_TEMPO}
           onCommit={(tempo) => onChange({ ...song, tempo })}
-          onUnitChange={(tempoUnit) => onChange({ ...song, tempoUnit })}
+          onUnitChange={(tempoUnit) =>
+            // The same speed in the new unit: what changes is what the metronome clicks (ADR-127).
+            onChange({ ...song, tempoUnit, tempo: tempoInUnit(song.tempo, song.tempoUnit, tempoUnit) })
+          }
         />
 
         <NumberField

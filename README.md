@@ -84,8 +84,10 @@ whose length differs from the song's default says so after its last word as it i
 than floating beside it, so the words never run under it (ADR-061, ADR-093).
 
 Tempo is a note and a number — `♩ = 90`, or `♪ = 180` — because a bare BPM does not say what it is
-counting. Two notes are offered, the eighth and the quarter — 6/8 can be written `♪ = 180` or
-`♩ = 90`, and both play identically. A song saved in the dotted quarter the app used to offer loads
+counting. Two notes are offered, the eighth and the quarter, and the metronome clicks the one you
+pick: `♪ = 90` is ninety clicks a minute. 6/8 can be written `♪ = 180` or `♩ = 90`, the same speed
+clicked in six eighths a bar or three quarters, and switching the note converts the number so the
+song keeps its speed (ADR-127). A song saved in the dotted quarter the app used to offer loads
 as the same speed in one of these (ADR-086). Timing is bars and beats throughout — there
 are no seconds anywhere, so changing the tempo rescales the whole song, held lines included. Just
 type; everything saves as you go.

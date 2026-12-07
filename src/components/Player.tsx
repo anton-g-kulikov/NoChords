@@ -16,9 +16,8 @@ import { SongRowView } from './SongRowView';
 import { useFitScale } from '../hooks/useFitScale';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { MAX_TEMPO, MIN_TEMPO, buildSchedule } from '../lib/playback';
-import { msPerMeterBeat } from '../lib/tempo';
+import { clicksPerBar, msPerClick, tempoInUnit } from '../lib/tempo';
 import { VOICES, VOICE_NAMES, type VoiceName } from '../lib/metronomeVoice';
-import { beatsPerBarOf } from '../lib/meter';
 import {
   MAX_LEVEL,
   collectChordOccurrences,
@@ -118,10 +117,10 @@ export function Player({ song, onChange, settings, onSettingsChange }: PlayerPro
     setConcealSeed(randomSeed());
   }, [mode, onChange, song]);
 
-  const beatsPerBar = beatsPerBarOf(song.meter);
-  // One beat of the song's own meter — an eighth in 6/8 — at whatever note value its tempo counts.
-  const beatMs = msPerMeterBeat(song.meter, song.tempo, song.tempoUnit);
-  // A count-in is counted in the song's own time: one bar of 6/8 is six beats, of 3/4 three. It is
+  const beatsPerBar = clicksPerBar(song.meter, song.tempoUnit);
+  // One click: a note of the tempo's unit, so ♪ = 90 clicks ninety times a minute (ADR-127).
+  const beatMs = msPerClick(song.meter, song.tempo, song.tempoUnit);
+  // A count-in is counted in the song's own time: one bar of clicks, six of ♪ in 6/8. It is
   // the device's one bar or two, the same for every song; an intro is written into the song
   // (ADR-094).
   const countInBars = settings.countInBars;
@@ -381,7 +380,14 @@ export function Player({ song, onChange, settings, onSettingsChange }: PlayerPro
                 min={MIN_TEMPO}
                 max={MAX_TEMPO}
                 onCommit={(tempo) => onChange({ ...song, tempo })}
-                onUnitChange={(tempoUnit) => onChange({ ...song, tempoUnit })}
+                onUnitChange={(tempoUnit) =>
+                  // The same speed in the new unit: what changes is what the metronome clicks.
+                  onChange({
+                    ...song,
+                    tempoUnit,
+                    tempo: tempoInUnit(song.tempo, song.tempoUnit, tempoUnit),
+                  })
+                }
               />
 
               <label className="metronome__volume" title={`Metronome volume ${Math.round(settings.metronomeVolume * 100)}%`}>

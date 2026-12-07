@@ -236,12 +236,23 @@ describe('bars and meter', () => {
     const rows = [row('r1'), barRow('r2', 1, '4/4'), row('r3')];
     const schedule = buildSchedule(rows, TEMPO, 1, '6/8');
 
-    // Row 1 runs six beats of 6/8, then the bridge starts its own four.
-    expect(schedule.map((entry) => entry.startBeat)).toEqual([0, 6, 10]);
-    expect(schedule.map((entry) => entry.accentEvery)).toEqual([3, 4, 4]);
+    // Row 1 runs six eighths of 6/8, then the bridge starts its own bar, counted in the song's
+    // eighths (ADR-127): eight of them, accented once.
+    expect(schedule.map((entry) => entry.startBeat)).toEqual([0, 6, 14]);
+    expect(schedule.map((entry) => entry.accentEvery)).toEqual([3, 8, 8]);
     expect(schedule.map((entry) => entry.sectionStartBeat)).toEqual([0, 6, 6]);
-    // One bar of 4/4 is four beats, so the row after it starts at beat 10.
-    expect(schedule[1].beats).toBe(4);
+    // One bar of 4/4 is eight eighths, so the row after it starts at beat 14.
+    expect(schedule[1].beats).toBe(8);
+  });
+
+  it('PB-21 counts a line in clicks of the tempo’s note: ♪ in 3/4 is six a bar (ADR-127)', () => {
+    const [entry] = buildSchedule([row('r1', 2)], 90, 1, '3/4', 'eighth');
+    expect(entry.beats).toBe(12);
+    expect(entry.beatsPerBar).toBe(6);
+    expect(entry.accentEvery).toBe(6);
+    // Two bars of 3/4 at ♪ = 90: six quarters at forty-five a minute, as before.
+    expect(entry.durationMs).toBe(8000);
+    expect(rowBeats(row('r1'), 1, '3/4', 'eighth')).toBe(6);
   });
 
   it('PB-20 applies a signature written on a blank line between verses', () => {
@@ -250,7 +261,7 @@ describe('bars and meter', () => {
 
     // The blank still plays nothing, but the change it carries takes effect.
     expect(schedule).toHaveLength(2);
-    expect(schedule.map((entry) => entry.accentEvery)).toEqual([3, 4]);
+    expect(schedule.map((entry) => entry.accentEvery)).toEqual([3, 8]);
   });
 });
 

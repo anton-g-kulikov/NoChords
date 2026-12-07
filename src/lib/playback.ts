@@ -6,8 +6,14 @@
  * state and touches no DOM, so the clock driving it can later be swapped for an audio element's
  * `currentTime` without any of this logic changing (ADR-003).
  */
-import { DEFAULT_METER, accentEveryOf, beatsPerBarOf, parseMeter } from './meter';
-import { type TempoUnit, msPerBar, unitFromMeterDenominator } from './tempo';
+import { DEFAULT_METER, parseMeter } from './meter';
+import {
+  type TempoUnit,
+  clickAccentEvery,
+  clicksPerBar,
+  msPerBar,
+  unitFromMeterDenominator,
+} from './tempo';
 import type { SongRow } from '../types/song';
 
 /** Tempo bounds live with the tempo maths; re-exported here, where callers have always found them. */
@@ -61,13 +67,17 @@ export function rowBars(row: SongRow, barsPerLine: number): number {
 }
 
 /**
- * Beats a row lasts, counted in the meter's own unit — eighths in 6/8, quarters in 3/4.
- *
- * This is the metronome's grid, which belongs to the meter and not to however the tempo happens to
- * be written down (ADR-052).
+ * Beats a row lasts, counted in clicks of the metronome: notes of the tempo's unit, so ♪ in 3/4
+ * gives six a bar (ADR-127). The unit defaults to the meter's denominator, where a beat of the
+ * meter and a click are the same note.
  */
-export function rowBeats(row: SongRow, barsPerLine: number, meter: string = DEFAULT_METER): number {
-  return rowBars(row, barsPerLine) * beatsPerBarOf(meter);
+export function rowBeats(
+  row: SongRow,
+  barsPerLine: number,
+  meter: string = DEFAULT_METER,
+  tempoUnit: TempoUnit = unitFromMeterDenominator(meter)
+): number {
+  return rowBars(row, barsPerLine) * clicksPerBar(meter, tempoUnit);
 }
 
 /**
@@ -115,7 +125,7 @@ export function buildSchedule(
     }
     if (isBlankRow(row)) return;
 
-    const beats = rowBeats(row, barsPerLine, meter);
+    const beats = rowBeats(row, barsPerLine, meter, tempoUnit);
     const durationMs = rowDurationMs(row, tempo, barsPerLine, meter, tempoUnit);
     schedule.push({
       rowId: row.id,
@@ -125,8 +135,8 @@ export function buildSchedule(
       durationMs,
       beats,
       startBeat: beatCursor,
-      accentEvery: accentEveryOf(meter),
-      beatsPerBar: beatsPerBarOf(meter),
+      accentEvery: clickAccentEvery(meter, tempoUnit),
+      beatsPerBar: clicksPerBar(meter, tempoUnit),
       meter,
       sectionStartBeat,
     });

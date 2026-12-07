@@ -33,25 +33,30 @@ describe('beatsInWindow times', () => {
     ]);
   });
 
-  it('MT-02 follows a meter change, where a beat is a different length (ADR-052)', () => {
-    // 6/8 at ♪ = 120 clicks eighths every 500ms; the {3/4} section counts quarters, which at the
-    // same eighth pulse are 1000ms apart. One beat length for the whole song would drift here.
-    const rows = [row('a'), { ...row('b'), meter: '3/4' }];
-    const schedule = buildSchedule(rows, 120, 1, '6/8', 'eighth');
+  it('MT-02 follows a meter change, where a click is a different length (ADR-052, ADR-127)', () => {
+    // 4/4 at ♩ = 120 clicks quarters every 500ms. A quarter does not fill a bar of 7/8, so the {7/8}
+    // section clicks its own eighths, 250ms apart. One click length for the whole song would drift.
+    const rows = [row('a'), { ...row('b'), meter: '7/8' }];
+    const schedule = buildSchedule(rows, 120, 1, '4/4', 'quarter');
 
-    expect(beatsInWindow(schedule, 500, 0, 3000)).toEqual([
+    expect(beatsInWindow(schedule, 500, 0, 2000)).toEqual([
       { index: 0, atMs: 0 },
       { index: 1, atMs: 500 },
       { index: 2, atMs: 1000 },
       { index: 3, atMs: 1500 },
-      { index: 4, atMs: 2000 },
-      { index: 5, atMs: 2500 },
     ]);
-    // The second row is one bar of 3/4 — three beats of 1000ms, starting where the first ended.
-    expect(beatsInWindow(schedule, 500, 3000, 6000)).toEqual([
-      { index: 6, atMs: 3000 },
-      { index: 7, atMs: 4000 },
-      { index: 8, atMs: 5000 },
+    // The second row is one bar of 7/8: seven eighths of 250ms, starting where the first ended.
+    expect(beatsInWindow(schedule, 500, 2000, 3750).map((beat) => beat.atMs)).toEqual([
+      2000, 2250, 2500, 2750, 3000, 3250, 3500,
+    ]);
+  });
+
+  it('MT-30 keeps clicking the tempo’s note through a meter change (ADR-127)', () => {
+    // 6/8 at ♪ = 120 clicks eighths every 500ms, and so does its {3/4} section: six a bar.
+    const rows = [row('a'), { ...row('b'), meter: '3/4' }];
+    const schedule = buildSchedule(rows, 120, 1, '6/8', 'eighth');
+    expect(beatsInWindow(schedule, 500, 3000, 6000).map((beat) => beat.atMs)).toEqual([
+      3000, 3500, 4000, 4500, 5000, 5500,
     ]);
   });
 });
@@ -96,16 +101,16 @@ describe('pulseAt', () => {
   });
 
   it('MT-24 counts the bar of the meter running there (ADR-026)', () => {
-    const rows = [row('a'), { ...row('b'), meter: '3/4' }];
-    const schedule = buildSchedule(rows, 120, 1, '6/8', 'eighth');
+    const rows = [row('a'), { ...row('b'), meter: '7/8' }];
+    const schedule = buildSchedule(rows, 120, 1, '4/4', 'quarter');
 
-    // 6/8: six eighths of 500ms.
-    expect(pulseAt(schedule, 0)).toEqual({ inBar: 1, beatsPerBar: 6, bar: 1, bars: 1, meter: '6/8' });
-    expect(pulseAt(schedule, 2500)).toEqual({ inBar: 6, beatsPerBar: 6, bar: 1, bars: 1, meter: '6/8' });
-    // The {3/4} row counts three quarters of 1000ms, restarting where the signature changed, and
+    // 4/4: four quarters of 500ms.
+    expect(pulseAt(schedule, 0)).toEqual({ inBar: 1, beatsPerBar: 4, bar: 1, bars: 1, meter: '4/4' });
+    expect(pulseAt(schedule, 1500)).toEqual({ inBar: 4, beatsPerBar: 4, bar: 1, bars: 1, meter: '4/4' });
+    // The {7/8} row counts seven eighths of 250ms, restarting where the signature changed, and
     // reports the meter it is actually in.
-    expect(pulseAt(schedule, 3000)).toEqual({ inBar: 1, beatsPerBar: 3, bar: 1, bars: 1, meter: '3/4' });
-    expect(pulseAt(schedule, 4000)).toEqual({ inBar: 2, beatsPerBar: 3, bar: 1, bars: 1, meter: '3/4' });
+    expect(pulseAt(schedule, 2000)).toEqual({ inBar: 1, beatsPerBar: 7, bar: 1, bars: 1, meter: '7/8' });
+    expect(pulseAt(schedule, 2250)).toEqual({ inBar: 2, beatsPerBar: 7, bar: 1, bars: 1, meter: '7/8' });
   });
 
   it('MT-25 has no pulse before the song or after it', () => {
@@ -318,8 +323,9 @@ describe('accentAt', () => {
     };
     const schedule = buildSchedule([row('r1'), bridge], 80, 1, '6/8');
 
-    // Six beats of 6/8, accented at 0 and 3; then 4/4 from beat 6, accented at 6 and 10.
-    expect([0, 3, 6, 7, 10].map((beat) => accentAt(beat, schedule))).toEqual([
+    // Six eighths of 6/8, accented at 0 and 3; then 4/4 from beat 6, still in the song's eighths
+    // (ADR-127): eight a bar, accented at 6 and 14.
+    expect([0, 3, 6, 7, 14].map((beat) => accentAt(beat, schedule))).toEqual([
       true,
       true,
       true,

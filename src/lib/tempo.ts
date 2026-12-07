@@ -12,7 +12,7 @@
  * Two units are offered, the eighth and the quarter (ADR-086). The dotted quarter there used to be
  * is read once, when a song saved in it loads, and turned into the same speed in one of these.
  */
-import { beatsPerBarOf, parseMeter } from './meter';
+import { accentEveryOf, beatsPerBarOf, parseMeter } from './meter';
 
 /** Floor applied to a tempo value so a zero or negative one cannot produce an infinite duration. */
 export const MIN_TEMPO = 20;
@@ -83,13 +83,42 @@ export function msPerBar(meter: string, tempo: number, unit: TempoUnit): number 
 }
 
 /**
- * How long one beat of the *meter* lasts — an eighth in 6/8, a quarter in 3/4.
+ * How many times the metronome clicks in a bar: once per note of the tempo's unit (ADR-127).
  *
- * This is the metronome's grid, which follows the meter and not the tempo unit: 6/8 clicks six
- * times a bar however its tempo is written down.
+ * ♪ in 3/4 clicks six times a bar and ♩ in 6/8 three, so the clicks come at the number on screen —
+ * ♪ = 90 is ninety clicks a minute. Where the unit does not fill a bar a whole number of times, as a
+ * quarter cannot in 7/8, the clicks fall back to the meter's own beat.
  */
-export function msPerMeterBeat(meter: string, tempo: number, unit: TempoUnit): number {
-  return msPerBar(meter, tempo, unit) / beatsPerBarOf(meter);
+export function clicksPerBar(meter: string, unit: TempoUnit): number {
+  const perBar = quarterNotesPerBar(meter) / quartersPerTempoBeat(unit);
+  return Number.isInteger(perBar) && perBar >= 1 ? perBar : beatsPerBarOf(meter);
+}
+
+/**
+ * How often the accent falls among those clicks.
+ *
+ * Clicking the meter's own beat keeps the meter's accent: every bar in 3/4, every dotted quarter in
+ * 6/8. Clicking another note accents the bar's first click only, because a beat of the meter is no
+ * longer a whole number of clicks — the dotted quarters of 6/8 do not line up with quarter clicks.
+ */
+export function clickAccentEvery(meter: string, unit: TempoUnit): number {
+  const clicks = clicksPerBar(meter, unit);
+  return clicks === beatsPerBarOf(meter) ? accentEveryOf(meter) : clicks;
+}
+
+/** How long one click lasts: the bar shared among its clicks. */
+export function msPerClick(meter: string, tempo: number, unit: TempoUnit): number {
+  return msPerBar(meter, tempo, unit) / clicksPerBar(meter, unit);
+}
+
+/**
+ * The same speed written in another unit (ADR-127): ♩ = 60 is ♪ = 120. Switching the unit changes
+ * what is clicked, not how fast the song goes. Rounded to a whole number, as the field takes, and
+ * kept inside its bounds, which is the one place the speed can move: ♩ above 150 has no ♪ to match.
+ */
+export function tempoInUnit(tempo: number, from: TempoUnit, to: TempoUnit): number {
+  const converted = Math.round((tempo * quartersPerTempoBeat(from)) / quartersPerTempoBeat(to));
+  return Math.min(Math.max(converted, MIN_TEMPO), MAX_TEMPO);
 }
 
 /**

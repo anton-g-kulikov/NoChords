@@ -37,8 +37,9 @@ export function NotationGuide({ onClose }: NotationGuideProps) {
         </p>
         <p>
           That matters most in 6/8, where the same music can honestly be written{' '}
-          <code>♪ = 180</code> or <code>♩ = 90</code>. Both play identically; pick whichever you
-          count in. Everything in NoChords is measured in beats and bars rather than seconds, which
+          <code>♪ = 180</code> or <code>♩ = 90</code>. Both are the same speed; what differs is
+          what the metronome clicks — six eighths a bar, or three quarters. Pick whichever you count
+          in. Everything in NoChords is measured in beats and bars rather than seconds, which
           is why changing the tempo stretches the whole song evenly instead of pulling it out of
           shape.
         </p>
@@ -100,8 +101,9 @@ export function NotationGuide({ onClose }: NotationGuideProps) {
         <p>
           6/8 has six beats, but nobody counts all six evenly. They fall into two groups of three,
           and the pulse you feel — the one you would tap — is those two. Meters that group in threes
-          are called <strong>compound</strong>: 6/8, 9/8, 12/8. NoChords accents every third beat in
-          them, so a 6/8 bar clicks on 1 and 4 rather than once at the start.
+          are called <strong>compound</strong>: 6/8, 9/8, 12/8. Counted in eighths, NoChords accents
+          every third click in them, so a 6/8 bar is accented on 1 and 4 rather than once at the
+          start.
         </p>
         <p className="guide__aside">
           3/8 is the exception: three eighths are a single pulse, not three of anything, so it is
@@ -118,8 +120,10 @@ export function NotationGuide({ onClose }: NotationGuideProps) {
           <dt>Tempo</dt>
           <dd>
             A note and a number — <code>♪</code> or <code>♩</code> — saying how
-            many of that note fill a minute. Changing the meter leaves it alone: what you chose to
-            count in is yours.
+            many of that note fill a minute. The metronome clicks that note: <code>♪ = 90</code> is
+            ninety clicks a minute. Switching the note keeps the song's speed and changes the
+            number — <code>♩ = 60</code> becomes <code>♪ = 120</code>. Changing the meter leaves it
+            alone: what you chose to count in is yours.
           </dd>
 
           <dt>Bars per line</dt>
@@ -141,7 +145,8 @@ export function NotationGuide({ onClose }: NotationGuideProps) {
           </dt>
           <dd>
             At the start of a line: change meter from here to the end of the song, or until the next
-            one. A bridge in four inside a song in six is written this way, and the click follows.
+            one. A bridge in four inside a song in six is written this way. The bar and its accent
+            follow; the click stays on your tempo's note.
           </dd>
 
           <dt>

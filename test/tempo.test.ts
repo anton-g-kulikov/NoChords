@@ -6,10 +6,13 @@ import {
   fromDottedQuarter,
   isTempoUnit,
   msPerBar,
-  msPerMeterBeat,
+  clickAccentEvery,
+  clicksPerBar,
+  msPerClick,
   preferredTempoUnit,
   quarterNotesPerBar,
   quartersPerTempoBeat,
+  tempoInUnit,
   tempoUnitLabel,
   tempoUnitSymbol,
   unitFromMeterDenominator,
@@ -66,12 +69,40 @@ describe('msPerBar', () => {
   });
 });
 
-describe('msPerMeterBeat', () => {
-  it('TU-07 is the meter’s own unit, not the tempo’s', () => {
-    // 6/8 counts six eighths a bar however its tempo happens to be written.
-    expect(msPerMeterBeat('6/8', 180, 'eighth')).toBeCloseTo(333.333, 3);
-    expect(msPerMeterBeat('6/8', 90, 'quarter')).toBeCloseTo(333.333, 3);
-    expect(msPerMeterBeat('4/4', 120, 'quarter')).toBe(500);
+describe('the metronome’s clicks', () => {
+  it('TU-07 clicks the tempo’s note, so the clicks come at the number written (ADR-127)', () => {
+    // ♪ = 90 is ninety clicks a minute, whatever the meter: 667 ms apart, as ♩ = 90 is.
+    expect(msPerClick('3/4', 90, 'eighth')).toBeCloseTo(666.667, 3);
+    expect(msPerClick('3/4', 90, 'quarter')).toBeCloseTo(666.667, 3);
+    expect(msPerClick('6/8', 180, 'eighth')).toBeCloseTo(333.333, 3);
+    expect(msPerClick('6/8', 90, 'quarter')).toBeCloseTo(666.667, 3);
+    expect(msPerClick('4/4', 120, 'quarter')).toBe(500);
+  });
+
+  it('TU-17 counts clicks a bar in the tempo’s note, or the meter’s beat where it does not fit', () => {
+    expect(clicksPerBar('3/4', 'eighth')).toBe(6);
+    expect(clicksPerBar('4/4', 'eighth')).toBe(8);
+    expect(clicksPerBar('6/8', 'quarter')).toBe(3);
+    expect(clicksPerBar('6/8', 'eighth')).toBe(6);
+    // A quarter does not fill a bar of 7/8 a whole number of times.
+    expect(clicksPerBar('7/8', 'quarter')).toBe(7);
+  });
+
+  it('TU-18 keeps the meter’s accent on its own beat, and accents the bar on any other', () => {
+    expect(clickAccentEvery('6/8', 'eighth')).toBe(3);
+    expect(clickAccentEvery('4/4', 'quarter')).toBe(4);
+    expect(clickAccentEvery('3/4', 'eighth')).toBe(6);
+    expect(clickAccentEvery('12/8', 'quarter')).toBe(6);
+  });
+
+  it('TU-19 switching the unit keeps the speed: ♩ = 60 is ♪ = 120', () => {
+    expect(tempoInUnit(60, 'quarter', 'eighth')).toBe(120);
+    expect(tempoInUnit(120, 'eighth', 'quarter')).toBe(60);
+    expect(tempoInUnit(90, 'quarter', 'quarter')).toBe(90);
+    // Rounded to a whole number, and held inside the field's bounds.
+    expect(tempoInUnit(91, 'eighth', 'quarter')).toBe(46);
+    expect(tempoInUnit(200, 'quarter', 'eighth')).toBe(MAX_TEMPO);
+    expect(tempoInUnit(30, 'eighth', 'quarter')).toBe(MIN_TEMPO);
   });
 });
 

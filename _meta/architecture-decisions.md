@@ -3792,3 +3792,27 @@ songSharp test". Clearing it first was a step nobody expects.
 **Cost.** Songs that already carry the old default keep it in storage until they are renamed. The
 language filter (ADR-081) and the title sort already treat it as no title, so nothing reads it as a
 name.
+
+## ADR-127 — The metronome clicks the tempo's note
+
+**Decision.** Amends ADR-052 and ADR-026. The metronome clicks the note the tempo counts, not the
+meter's beat: `♪ = 90` clicks ninety times a minute, six a bar in 3/4, and `♩` in 6/8 clicks three
+quarters a bar. Where that note does not fill a bar a whole number of times, as a quarter cannot in
+7/8, the clicks fall back to the meter's beat. The beat strip and the count-in count the same
+clicks. Clicking the meter's own beat keeps the meter's accent (1 and 4 in 6/8 counted in eighths);
+clicking any other note accents only the bar's first click. A `{n/d}` section keeps the song's note,
+with its bar and accent restarting where the signature changes.
+
+Switching the note converts the number so the song keeps its speed: `♩ = 60` becomes `♪ = 120`
+(`tempoInUnit` in `src/lib/tempo.ts`). The number is rounded, and held inside 20–300, so `♩` above
+150 is the one case where switching changes the speed.
+
+**Why.** The note was there to give a comfortable click, the doubled or halved count of a slow or
+fast song. Under ADR-052 it only changed what the number meant: the clicks stayed on the meter's
+beat, so `♪ = 90` in 3/4 clicked forty-five times a minute, half as fast as `♩ = 90`, the opposite of
+what picking a shorter note suggests. Switching the note also kept the number, so the song itself
+halved or doubled in speed.
+
+**Cost.** A song saved in `♪` with a simple meter now clicks twice as often as before, at the same
+song speed. That is the intended change, but it is audible on existing songs. Song timing (bar
+lengths) is unchanged everywhere.

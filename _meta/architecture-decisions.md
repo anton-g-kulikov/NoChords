@@ -3046,7 +3046,8 @@ code can be read, which grants no right to reuse it; using the app is free. A so
 theirs, and the app claims nothing in it. The song archive stays CC BY 4.0 (ADR-090), and the fonts
 (OFL 1.1) and libraries keep their own licences, named on the page.
 
-**The privacy page says only what the code does.** No ads, analytics or tracking; songs in the
+**The privacy page says only what the code does.** No ads, analytics or tracking (the home page's
+cookieless visit count came later, ADR-128); songs in the
 browser's storage without an account; with one, sign-in through Firebase Authentication — Google
 (name, email, photo link, an ID) or, in the iOS app, Apple (the email Apple gives, which may be a Hide
 My Email relay address, and an ID; Apple's offer of a name is not kept) — and songs in Firestore that
@@ -3816,3 +3817,16 @@ halved or doubled in speed.
 **Cost.** A song saved in `♪` with a simple meter now clicks twice as often as before, at the same
 song speed. That is the intended change, but it is audible on existing songs. Song timing (bar
 lengths) is unchanged everywhere.
+
+## ADR-128 — The home page counts visits with Cloudflare Web Analytics
+
+**Decision.** Amends ADR-102. `site/index.html`, the page at `nochords.app`, loads the Cloudflare Web
+Analytics beacon. No other page does, and neither does the app: not on songs.nochords.app, and not in
+the iOS or Android builds. The privacy page now says the app has no analytics and names what the home
+page's count reports.
+
+**Why.** The author's projects dashboard shows visits per site, and this one had only an uptime check.
+The beacon sets no cookies and uses no browser storage, so the page needs no consent banner. Keeping it
+out of the app keeps what the App Store and Play listings say about the app true.
+
+**Cost.** The home page makes a request to a third party, which it did not before.
